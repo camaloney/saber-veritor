@@ -1,7 +1,7 @@
 #ifdef CONFIG_TOP
 #include "proffieboard_v3_config.h"
-// Star Killer has 3 blades, the pommel at the bottom, the crystal chamber and the rest of the blade. The pommel and crystal chamber are wired separately from the main blade, so we can have different effects on them.  Actually the pommel consists of 9 pixels 3 and 6 but for simplicity we are combining them.
-#define NUM_BLADES 3
+// Star Killer has 2 blades, the pommel at the bottom (the pommel consists of 9 pixels 3 and 6 but for simplicity we are combining them) and and the main blade (the crystal is actually part of the main blade, but for simplicity we are combining them). The crystal chamber is 2 pixels (9 and 10) but for simplicity we are combining them as well. The pommel and crystal chamber are on the same pin, but they are separate blades.
+#define NUM_BLADES 2
 #define NUM_BUTTONS 2
 #define VOLUME 1000
 const unsigned int maxLedsPerStrip = 128;
@@ -53,13 +53,11 @@ const unsigned int maxLedsPerStrip = 128;
 
 Preset presets[] = {
     {"Veritor;Ventress;common", "tracks/mars.wav",
-     // Blade 1 (Main Blade, GRB): Solid Red
-     StylePtr<InOutHelper<SimpleClash<Lockup<Blast<Red, White>, AudioFlicker<Red, White>>, White>, 400, 800>>(),
-     // Blade 2 (Pommel Base, 0-8, GRB): Solid Blue
+     // Blade 1: Red Main Blade with a Green emitter-base layer (illuminates the parallel crystal chamber)
+     StylePtr<InOutHelper<Layers<Red, AlphaL<Green, Bump<Int<0>, Int<800>>>>, 400, 800>>(),
+     // Blade 2: Blue Pommel Base (9 pixels)
      StylePtr<InOutHelper<Blue, 400, 800>>(),
-     // Blade 3 (Crystal Chamber, 9-10, RGB-ordered LEDs): Rgb<255,0,0> = Green
-     StylePtr<InOutHelper<Rgb<255, 0, 0>, 400, 800>>(),
-     "Blade Test"},
+     "2-Blade Test"},
 
     // ... existing presets remain below
 
@@ -142,12 +140,10 @@ Preset presets[] = {
 
 BladeConfig blades[] = {
     {0,
-     // Blade 1: Main Blade (128 pixels on bladePin)
+     // Blade 1: Main Blade + Parallel Crystal Chamber (128 pixels on bladePin)
      WS281XBladePtr<128, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3>>(),
-     // Blade 2: Pommel Base (9 pixels: indices 0-8 on blade2Pin)
-     SubBlade(0, 8, WS281XBladePtr<11, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4, bladePowerPin5>>()),
-     // Blade 3: Crystal Chamber (2 pixels: indices 9-10 on blade2Pin)
-     SubBlade(9, 10, NULL),
+     // Blade 2: Pommel Base (9 pixels on blade2Pin)
+     WS281XBladePtr<9, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4, bladePowerPin5>>(),
      CONFIGARRAY(presets)}};
 
 #endif
