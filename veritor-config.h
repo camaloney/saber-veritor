@@ -1,6 +1,7 @@
 #ifdef CONFIG_TOP
 #include "proffieboard_v3_config.h"
-#define NUM_BLADES 2
+// Star Killer has 3 blades, the pommel at the bottom, the crystal chamber and the rest of the blade. The pommel and crystal chamber are wired separately from the main blade, so we can have different effects on them.  Actually the pommel consists of 9 pixels 3 and 6 but for simplicity we are combining them.
+#define NUM_BLADES 3
 #define NUM_BUTTONS 2
 #define VOLUME 1000
 const unsigned int maxLedsPerStrip = 128;
@@ -202,14 +203,15 @@ Preset presets[] = {
 };
 
 BladeConfig blades[] = {
-    {0, WS281XBladePtr<128, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3>>(),
-     WS281XBladePtr<11, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4, bladePowerPin5>>(), CONFIGARRAY(presets)},
-};
-// BladeConfig blades[] = {
-//  { 0, WS281XBladePtr<128, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3> >(),
-//     WS281XBladePtr<18, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4, bladePowerPin5> >()
-//   , CONFIGARRAY(presets) },
-// };
+    {0,
+     // Blade 1: Main Blade (128 pixels on bladePin)
+     WS281XBladePtr<128, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3>>(),
+     // Blade 2: Pommel Base (9 pixels: indices 0-8 on blade2Pin)
+     SubBlade(0, 8, WS281XBladePtr<11, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4>>()),
+     // Blade 3: Crystal Chamber (2 pixels: indices 9-10 on blade2Pin)
+     SubBlade(9, 10, NULL),
+     CONFIGARRAY(presets)}};
+
 #endif
 
 #ifdef CONFIG_BUTTONS
