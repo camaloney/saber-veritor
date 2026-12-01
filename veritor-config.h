@@ -53,13 +53,13 @@ const unsigned int maxLedsPerStrip = 128;
 
 Preset presets[] = {
     {"Veritor;Ventress;common", "tracks/mars.wav",
-     // Blade 1: Main Blade = Solid Red when ignited
-     StylePtr<InOutHelper<SimpleClash<Lockup<Blast<Red, White>, AudioFlicker<Red, White>>, White>, 300, 800>>(),
-     // Blade 2: Pommel Base (indices 0-8) = Solid Blue when ignited
-     StylePtr<InOutHelper<Blue, 300, 800>>(),
-     // Blade 3: Crystal Chamber (indices 9-10) = Solid Green when ignited
-     StylePtr<InOutHelper<Green, 300, 800>>(),
-     "Blade Test"}
+     // Blade 1 (Main Blade, GRB): Solid Red
+     StylePtr<InOutHelper<SimpleClash<Lockup<Blast<Red, White>, AudioFlicker<Red, White>>, White>, 400, 800>>(),
+     // Blade 2 (Pommel Base, 0-8, GRB): Solid Blue
+     StylePtr<InOutHelper<Blue, 400, 800>>(),
+     // Blade 3 (Crystal Chamber, 9-10, RGB-ordered LEDs): Rgb<255,0,0> = Green
+     StylePtr<InOutHelper<Rgb<255, 0, 0>, 400, 800>>(),
+     "Blade Test"},
 
     // ... existing presets remain below
 
@@ -142,12 +142,12 @@ Preset presets[] = {
 
 BladeConfig blades[] = {
     {0,
-     // Blade 1: Main Blade (128 pixels starting after the 2 crystal pixels on bladePin)
-     SubBlade(2, 129, WS281XBladePtr<130, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3>>()),
-     // Blade 2: Pommel Base (9 pixels on blade2Pin)
-     WS281XBladePtr<9, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4>>(),
-     // Blade 3: Crystal Chamber (first 2 pixels on bladePin)
-     SubBlade(0, 1, NULL),
+     // Blade 1: Main Blade (128 pixels on bladePin)
+     WS281XBladePtr<128, bladePin, Color8::GRB, PowerPINS<bladePowerPin2, bladePowerPin3>>(),
+     // Blade 2: Pommel Base (9 pixels: indices 0-8 on blade2Pin)
+     SubBlade(0, 8, WS281XBladePtr<11, blade2Pin, Color8::GRB, PowerPINS<bladePowerPin4, bladePowerPin5>>()),
+     // Blade 3: Crystal Chamber (2 pixels: indices 9-10 on blade2Pin)
+     SubBlade(9, 10, NULL),
      CONFIGARRAY(presets)}};
 
 #endif
