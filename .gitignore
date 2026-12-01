@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.ini
+*.tmp
+*.log
+*.bak
