@@ -48,16 +48,41 @@ const unsigned int maxLedsPerStrip = 128;
 #include "../props/saber_fett263_buttons.h"
 
 #endif
+#ifdef CONFIG_STYLES
 
+// --- 1. Palette (Built on ProffieOS styles/colors.h) ---
+using VeritorMainColor = DarkOrange;  // Rgb<255, 68, 0> from styles/colors.h
+using VeritorAccentColor = OrangeRed; // Rgb<255, 36, 0> from styles/colors.h
+
+// Scaled rest-state shades (16-bit Mix weight: 0 = Black, 32768 = 100% color)
+using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>; // ~55% DarkOrange
+using VeritorChamberLow = Mix<Int<4000>, Black, VeritorAccentColor>; // ~12% OrangeRed
+using VeritorPommelRest = Mix<Int<8000>, Black, VeritorAccentColor>; // ~25% OrangeRed
+
+// --- 2. Rest-State (Off-State) Behaviors ---
+// Slow 3-second breathing pulse isolated to the base/crystal chamber (index 0)
+using VeritorChamberRest = Layers<
+    Black,
+    AlphaL<Pulsing<VeritorChamberLow, VeritorChamberPeak, 3000>, SmoothStep<Int<384>, Int<-256>>>>;
+
+// Steady low-power ember glow for the 9-pixel pommel
+using VeritorPommelIdle = VeritorPommelRest;
+
+#endif
 #ifdef CONFIG_PRESETS
 
 Preset presets[] = {
+    // Placeholder for soundfonts
     {"Veritor;Ventress;common", "tracks/mars.wav",
-     // Blade 1: Red Main Blade with a Green emitter-base layer (illuminates the parallel crystal chamber)
-     StylePtr<InOutHelper<Layers<Red, AlphaL<Green, Bump<Int<0>, Int<800>>>>, 400, 800>>(),
-     // Blade 2: Blue Pommel Base (9 pixels)
-     StylePtr<InOutHelper<Blue, 400, 800>>(),
-     "2-Blade Test"},
+     // Blade 1: Main Blade + Parallel Crystal Chamber (index 0)
+     StylePtr<Layers<
+         VeritorMainColor,
+         InOutTrL<TrWipe<400>, TrWipeIn<800>, VeritorChamberRest>>>(),
+     // Blade 2: Pommel Base (9 pixels)
+     StylePtr<Layers<
+         VeritorMainColor,
+         InOutTrL<TrWipe<400>, TrWipeIn<800>, VeritorPommelIdle>>>(),
+     "Veritor"},
 
     // ... existing presets remain below
 
