@@ -50,38 +50,81 @@ const unsigned int maxLedsPerStrip = 128;
 #endif
 #ifdef CONFIG_STYLES
 
-// --- 1. Palette (Built on ProffieOS styles/colors.h) ---
-using VeritorMainColor = DarkOrange;  // Rgb<255, 68, 0> from styles/colors.h
-using VeritorAccentColor = OrangeRed; // Rgb<255, 36, 0> from styles/colors.h
+// 1. Base Palette
+using VeritorMainColor = DarkOrange;
+using VeritorAccentColor = OrangeRed;
 
-// Scaled rest-state shades (16-bit Mix weight: 0 = Black, 32768 = 100% color)
-using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>; // ~55% DarkOrange
-using VeritorChamberLow = Mix<Int<4000>, Black, VeritorAccentColor>; // ~12% OrangeRed
-using VeritorPommelRest = Mix<Int<8000>, Black, VeritorAccentColor>; // ~25% OrangeRed
+// 2. Scaled Off-State Shades
+using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
+using VeritorChamberLow = Mix<Int<4000>, Black, VeritorAccentColor>;
+using VeritorPommelRest = Mix<Int<8000>, Black, VeritorAccentColor>;
 
-// --- 2. Rest-State (Off-State) Behaviors ---
-// Slow 3-second breathing pulse isolated to the base/crystal chamber (index 0)
+// 3. Spatial Mask (Crystal Chamber = pixels 0 and 1 of Blade 1)
+using VeritorCrystalMask = SmoothStep<Int<384>, Int<-256>>;
+
+// 4. Off-State (Retracted) Behaviors
 using VeritorChamberRest = Layers<
     Black,
-    AlphaL<Pulsing<VeritorChamberLow, VeritorChamberPeak, 3000>, SmoothStep<Int<384>, Int<-256>>>>;
-
-// Steady low-power ember glow for the 9-pixel pommel
+    AlphaL<Pulsing<VeritorChamberLow, VeritorChamberPeak, 3000>, VeritorCrystalMask>>;
 using VeritorPommelIdle = VeritorPommelRest;
 
+// 5. Ignited Core Appearances
+using VeritorIgnitedCore = AudioFlicker<VeritorMainColor, VeritorAccentColor>;
+using VeritorPommelActive = AudioFlicker<VeritorAccentColor, Mix<Int<20000>, Black, VeritorAccentColor>>;
+
+// 6. Truth Pulse Wave (~3/4" white band: 400ms base hold -> 750ms up -> 750ms down)
+using VeritorTruthPulseWave = TrConcat<
+    TrInstant,
+    AlphaL<White, Bump<Int<0>, Int<700>>>, TrDelay<400>,
+    TrWaveX<White, Int<750>, Int<700>, Int<750>, Int<0>>,
+    TrWaveX<White, Int<750>, Int<700>, Int<750>, Int<32768>>,
+    TrFade<150>>;
+
+// 7. Main Blade Ignition/Retraction (500ms crystal hold, then 200ms blade wipe)
+using VeritorBladeInOut = InOutTrL<
+    TrConcat<TrInstant, Black, TrDelay<500>, TrWipe<200>>,
+    TrWipeIn<250>,
+    Black>;
+
+// 8. Crystal Chamber Ignited Overlay:
+//    0 - 2700ms: Burnt Orange (500ms head start + 200ms wipe + 2000ms pause)
+// 2700 - 3100ms: White (400ms emitter charge before pulse launches)
+// 3100 - 4600ms: Burnt Orange (1500ms while pulse travels up and down the blade)
+// 4600ms+      : Locks solid White when pulse returns to the emitter
+using VeritorCrystalIgnited = AlphaL<
+    Layers<
+        White,
+        TransitionEffectL<
+            TrConcat<
+                TrInstant,
+                VeritorIgnitedCore, TrDelay<2700>,
+                White, TrDelay<400>,
+                VeritorIgnitedCore, TrDelay<1500>,
+                TrInstant>,
+            EFFECT_IGNITION>>,
+    VeritorCrystalMask>;
 #endif
 #ifdef CONFIG_PRESETS
 
 Preset presets[] = {
-    // Placeholder for soundfonts
     {"Veritor;Ventress;common", "tracks/mars.wav",
-     // Blade 1: Main Blade + Parallel Crystal Chamber (index 0)
+     // Blade 1: Main Blade + Parallel Crystal Chamber
      StylePtr<Layers<
-         VeritorMainColor,
-         InOutTrL<TrWipe<400>, TrWipeIn<800>, VeritorChamberRest>>>(),
-     // Blade 2: Pommel Base (9 pixels)
+         VeritorIgnitedCore,
+         TransitionEffectL<TrConcat<
+                               TrInstant,
+                               AlphaL<Black, Int<0>>, TrDelay<2700>,
+                               VeritorTruthPulseWave>,
+                           EFFECT_IGNITION>,
+         TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
+         VeritorBladeInOut,
+         Layers<
+             VeritorCrystalIgnited,
+             InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>>>>(),
+     // Blade 2: Pommel Base (9 pixels - Darker Orange)
      StylePtr<Layers<
-         VeritorMainColor,
-         InOutTrL<TrWipe<400>, TrWipeIn<800>, VeritorPommelIdle>>>(),
+         VeritorPommelActive,
+         InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>>(),
      "Veritor"},
 
     // ... existing presets remain below
