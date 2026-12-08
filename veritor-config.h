@@ -16,7 +16,8 @@ const unsigned int maxLedsPerStrip = 128;
 
 #define ORIENTATION ORIENTATION_USB_TOWARDS_BLADE
 #define DISABLE_DIAGNOSTIC_COMMANDS
-#define FETT263_MULTI_PHASE
+// Need to turn off MULTI_PHASE to use user effects
+// #define FETT263_MULTI_PHASE
 
 #define FETT263_TWIST_ON_NO_BM
 #define FETT263_TWIST_ON
@@ -29,12 +30,16 @@ const unsigned int maxLedsPerStrip = 128;
 #define FETT263_SWING_ON
 #define FETT263_SWING_OFF
 
-#define MOTION_TIMEOUT (3 * 60 * 1000)
+#define MOTION_TIMEOUT (1 * 60 * 1000)
 #define FETT263_THRUST_ON
 #define FETT263_THRUST_OFF
 #define FETT263_MOTION_WAKE_POWER_BUTTON
 #define FETT263_QUOTE_PLAYER_START_ON
-#define ENABLE_SSD1306
+
+// #define FETT263_MULTI_PHASE to enable Truth Pulse as User Effects
+#define FETT263_SPECIAL_ABILITIES
+// No LCD in this saber, so we are disabling the SSD1306 display.
+// #define ENABLE_SSD1306
 
 // Max 20 characters
 #define BLE_PASSWORD "your password"
@@ -42,6 +47,10 @@ const unsigned int maxLedsPerStrip = 128;
 #define BLE_NAME "Your Saber Name"
 // Max 9 characters
 #define BLE_SHORTNAME "Saber"
+
+// Veritor timers to turn off everything possible five minutes after ignition turned off.
+#define IDLE_OFF_TIME (5 * 60 * 1000)
+
 #endif
 
 #ifdef CONFIG_PROP
@@ -51,8 +60,9 @@ const unsigned int maxLedsPerStrip = 128;
 #ifdef CONFIG_STYLES
 
 // 1. Base Palette
-using VeritorMainColor = DarkOrange;
-using VeritorAccentColor = OrangeRed;
+using VeritorMainColor = OrangeRed;
+using VeritorAccentColor = DarkOrange;
+using VeritorBlastColor = Amber;
 
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
@@ -60,7 +70,7 @@ using VeritorChamberLow = Mix<Int<4000>, Black, VeritorAccentColor>;
 using VeritorPommelRest = Mix<Int<8000>, Black, VeritorAccentColor>;
 
 // 3. Spatial Mask (Crystal Chamber = pixels 0 and 1 of Blade 1)
-using VeritorCrystalMask = SmoothStep<Int<384>, Int<-256>>;
+using VeritorCrystalMask = SmoothStep<Int<320>, Int<-64>>;
 
 // 4. Off-State (Retracted) Behaviors
 using VeritorChamberRest = Layers<
@@ -101,8 +111,39 @@ using VeritorCrystalIgnited = AlphaL<
                 White, TrDelay<400>,
                 VeritorIgnitedCore, TrDelay<1500>,
                 TrInstant>,
-            EFFECT_IGNITION>>,
+            EFFECT_IGNITION>,
+        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_FORCE>,
+        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_USER3>,
+        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_USER4>>,
     VeritorCrystalMask>;
+using VeritorIgnitionPulse = TransitionEffectL<
+    TrConcat<
+        TrInstant,
+        AlphaL<Black, Int<0>>, TrDelay<2700>,
+        VeritorTruthPulseWave>,
+    EFFECT_IGNITION>;
+// Blaster deflection: dims surrounding blade to ~35% & warms impact spot
+using VeritorBlast = TransitionEffectL<
+    TrConcat<
+        TrInstant,
+        Layers<
+            // 1. Dim surrounding blade, leave deflection zone untouched
+            AlphaL<
+                Mix<Int<21000>, AlphaL<Black, Int<0>>, Black>,
+                Scale<
+                    Bump<
+                        Scale<BladeAngle<>, Int<28000>, Int<8000>>,
+                        Int<6000>>,
+                    Int<32768>,
+                    Int<0>>>,
+            // 2. Warm the deflection spot
+            AlphaL<
+                VeritorBlastColor,
+                Bump<
+                    Scale<BladeAngle<>, Int<28000>, Int<8000>>,
+                    Int<6000>>>>,
+        TrFade<250>>,
+    EFFECT_BLAST>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -111,12 +152,11 @@ Preset presets[] = {
      // Blade 1: Main Blade + Parallel Crystal Chamber
      StylePtr<Layers<
          VeritorIgnitedCore,
-         TransitionEffectL<TrConcat<
-                               TrInstant,
-                               AlphaL<Black, Int<0>>, TrDelay<2700>,
-                               VeritorTruthPulseWave>,
-                           EFFECT_IGNITION>,
+         VeritorBlast,
+         VeritorIgnitionPulse,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
+         TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER3>,
+         TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER4>,
          VeritorBladeInOut,
          Layers<
              VeritorCrystalIgnited,
