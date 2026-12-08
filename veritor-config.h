@@ -5,7 +5,7 @@
 #define NUM_BUTTONS 2
 #define VOLUME 1000
 const unsigned int maxLedsPerStrip = 128;
-#define CLASH_THRESHOLD_G 5.0
+#define CLASH_THRESHOLD_G 3.5
 #define ENABLE_AUDIO
 #define ENABLE_MOTION
 #define ENABLE_WS2811
@@ -65,6 +65,8 @@ using VeritorAccentColor = DarkOrange;
 using VeritorBlastColor = Amber;            // Rgb<255, 191, 0>
 using VeritorClashColor = Rgb<255, 215, 0>; // Gold
 using VeritorSwingColor = Amber;
+using VeritorMeltColor = Rgb<255, 235, 0>; // Amber-Gold
+using VeritorDragColor = Yellow;
 
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
@@ -184,6 +186,23 @@ using VeritorLockup = LockupTrL<
 using VeritorSwing = AlphaL<
     AudioFlickerL<VeritorSwingColor>,
     Scale<IsLessThan<SwingSpeed<600>, Int<13600>>, Scale<SwingSpeed<600>, Int<-19300>, Int<32768>>, Int<0>>>;
+// Blade Drag: intense golden-amber thermal sparks concentrated at the blade tip
+using VeritorDrag = LockupTrL<
+    AlphaL<
+        BrownNoiseFlickerL<VeritorDragColor, Int<300>>,
+        SmoothStep<Int<30000>, Int<5000>>>,
+    TrWipeIn<400>,
+    TrFade<300>,
+    SaberBase::LOCKUP_DRAG>;
+
+// Blade Melt: twist-controlled thermal shift at the tip from burnt orange to amber-gold
+using VeritorMelt = LockupTrL<
+    AlphaL<
+        Mix<TwistAngle<>, VeritorMainColor, VeritorMeltColor>,
+        SmoothStep<Int<28000>, Int<5000>>>,
+    TrWipeIn<600>,
+    TrFade<300>,
+    SaberBase::LOCKUP_MELT>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -196,6 +215,8 @@ Preset presets[] = {
          VeritorBlast,
          VeritorClash,
          VeritorLockup,
+         VeritorDrag,
+         VeritorMelt,
          VeritorIgnitionPulse,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER3>,
