@@ -163,6 +163,22 @@ using VeritorClash = ResponsiveClashL<
     Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>,
     Int<6000>,
     Int<20000>>;
+// Sustained blade lockup: flickering golden-amber bind point (no white)
+using VeritorLockup = LockupTrL<
+    Layers<
+        AlphaL<
+            AudioFlickerL<VeritorClashColor>,
+            Bump<
+                Scale<BladeAngle<>, Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>, Int<6000>>,
+                Scale<SwingSpeed<100>, Int<14000>, Int<18000>>>>,
+        AlphaL<
+            VeritorBlastColor,
+            Bump<
+                Scale<BladeAngle<>, Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>, Int<6000>>,
+                Int<10000>>>>,
+    TrConcat<TrInstant, VeritorClashColor, TrFade<300>>,
+    TrConcat<TrJoinR<TrWipe<100>, TrWipeIn<100>>, VeritorClashColor, TrJoinR<TrWipe<100>, TrWipeIn<100>>>,
+    SaberBase::LOCKUP_NORMAL>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -173,6 +189,7 @@ Preset presets[] = {
          VeritorIgnitedCore,
          VeritorBlast,
          VeritorClash,
+         VeritorLockup,
          VeritorIgnitionPulse,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER3>,
