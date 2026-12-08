@@ -62,7 +62,8 @@ const unsigned int maxLedsPerStrip = 128;
 // 1. Base Palette
 using VeritorMainColor = OrangeRed;
 using VeritorAccentColor = DarkOrange;
-using VeritorBlastColor = Amber;
+using VeritorBlastColor = Amber;            // Rgb<255, 191, 0>
+using VeritorClashColor = Rgb<255, 215, 0>; // Gold
 
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
@@ -122,6 +123,17 @@ using VeritorIgnitionPulse = TransitionEffectL<
         AlphaL<Black, Int<0>>, TrDelay<2700>,
         VeritorTruthPulseWave>,
     EFFECT_IGNITION>;
+// Complete Crystal Chamber behavior (active ignition charge + 250ms fade to idle rest)
+using VeritorCrystalChamber = Layers<
+    VeritorCrystalIgnited,
+    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>>;
+// Complete Pommel behavior (active darker-orange when lit + 250ms wipe to dim idle)
+using VeritorPommel = Layers<
+    VeritorPommelActive,
+    InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>;
+
+// Display-mode Pommel (stays at dim idle glow even when crystal chamber is active)
+using VeritorPommelDisplay = InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>;
 // Blaster deflection: dims surrounding blade to ~35% & warms impact spot
 using VeritorBlast = TransitionEffectL<
     TrConcat<
@@ -144,6 +156,13 @@ using VeritorBlast = TransitionEffectL<
                     Int<6000>>>>,
         TrFade<250>>,
     EFFECT_BLAST>;
+using VeritorClash = ResponsiveClashL<
+    VeritorClashColor,
+    TrInstant,
+    TrFade<200>,
+    Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>,
+    Int<6000>,
+    Int<20000>>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -153,18 +172,16 @@ Preset presets[] = {
      StylePtr<Layers<
          VeritorIgnitedCore,
          VeritorBlast,
+         VeritorClash,
          VeritorIgnitionPulse,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER3>,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER4>,
          VeritorBladeInOut,
-         Layers<
-             VeritorCrystalIgnited,
-             InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>>>>(),
+         VeritorCrystalChamber>>(),
      // Blade 2: Pommel Base (9 pixels - Darker Orange)
-     StylePtr<Layers<
-         VeritorPommelActive,
-         InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>>(),
+     StylePtr<
+         VeritorPommel>(),
      "Veritor"},
 
     // ... existing presets remain below
