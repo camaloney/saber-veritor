@@ -64,6 +64,7 @@ using VeritorMainColor = OrangeRed;
 using VeritorAccentColor = DarkOrange;
 using VeritorBlastColor = Amber;            // Rgb<255, 191, 0>
 using VeritorClashColor = Rgb<255, 215, 0>; // Gold
+using VeritorSwingColor = Amber;
 
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
@@ -179,6 +180,10 @@ using VeritorLockup = LockupTrL<
     TrConcat<TrInstant, VeritorClashColor, TrFade<300>>,
     TrConcat<TrJoinR<TrWipe<100>, TrWipeIn<100>>, VeritorClashColor, TrJoinR<TrWipe<100>, TrWipeIn<100>>>,
     SaberBase::LOCKUP_NORMAL>;
+// Swing Layer: subtle amber-gold shimmer that scales with swing speed
+using VeritorSwing = AlphaL<
+    AudioFlickerL<VeritorSwingColor>,
+    Scale<IsLessThan<SwingSpeed<600>, Int<13600>>, Scale<SwingSpeed<600>, Int<-19300>, Int<32768>>, Int<0>>>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -187,6 +192,7 @@ Preset presets[] = {
      // Blade 1: Main Blade + Parallel Crystal Chamber
      StylePtr<Layers<
          VeritorIgnitedCore,
+         VeritorSwing,
          VeritorBlast,
          VeritorClash,
          VeritorLockup,
