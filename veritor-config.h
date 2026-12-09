@@ -67,6 +67,7 @@ using VeritorClashColor = Rgb<255, 215, 0>; // Gold
 using VeritorSwingColor = Amber;
 using VeritorMeltColor = Rgb<255, 235, 0>; // Amber-Gold
 using VeritorDragColor = Yellow;
+using VeritorOffColor = Rgb<0, 0, 0>; // Black (can't use the Black type because it is used in the Mix<> template)
 
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
@@ -78,7 +79,7 @@ using VeritorCrystalMask = SmoothStep<Int<320>, Int<-64>>;
 
 // 4. Off-State (Retracted) Behaviors
 using VeritorChamberRest = Layers<
-    Black,
+    VeritorOffColor,
     AlphaL<Pulsing<VeritorChamberLow, VeritorChamberPeak, 3000>, VeritorCrystalMask>>;
 using VeritorPommelIdle = VeritorPommelRest;
 
@@ -93,50 +94,57 @@ using VeritorTruthPulseWave = TrConcat<
     TrWaveX<White, Int<750>, Int<700>, Int<750>, Int<0>>,
     TrWaveX<White, Int<750>, Int<700>, Int<750>, Int<32768>>,
     TrFade<150>>;
+// Crystal Chamber charge animation for Truth Pulse (400ms White charge -> 1500ms Burnt Orange during wave -> settles White)
+using VeritorCrystalPulseAnim = TrConcat<
+    TrInstant,
+    White, TrDelay<400>,
+    VeritorIgnitedCore, TrDelay<1500>,
+    TrInstant>;
 
-// 7. Main Blade Ignition/Retraction (500ms crystal hold, then 200ms blade wipe)
+// 7. Main Blade Ignition/Retraction (Crystal pre-ignition now runs in EFFECT_PREON, so blade snaps on immediately at out.wav)
 using VeritorBladeInOut = InOutTrL<
-    TrConcat<TrInstant, Black, TrDelay<500>, TrWipe<200>>,
+    TrWipe<200>,
     TrWipeIn<250>,
     Black>;
 
-// 8. Crystal Chamber Ignited Overlay:
-//    0 - 2700ms: Burnt Orange (500ms head start + 200ms wipe + 2000ms pause)
-// 2700 - 3100ms: White (400ms emitter charge before pulse launches)
-// 3100 - 4600ms: Burnt Orange (1500ms while pulse travels up and down the blade)
-// 4600ms+      : Locks solid White when pulse returns to the emitter
+// 8. Crystal Chamber Behavior:
+// - Preon (preon.wav)    : Crystal ignites in Burnt Orange while main blade stays dark
+// - Ignition (out.wav)   : Holds Burnt Orange through blade snap-on + pause (duration of out.wav),
+//                          then immediately runs the Truth Pulse synchronized with pston.wav
+// - Manual (force.wav)   : Re-runs the exact same Truth Pulse crystal sequence
 using VeritorCrystalIgnited = AlphaL<
     Layers<
         White,
         TransitionEffectL<
             TrConcat<
                 TrInstant,
-                VeritorIgnitedCore, TrDelay<2700>,
-                White, TrDelay<400>,
-                VeritorIgnitedCore, TrDelay<1500>,
-                TrInstant>,
+                VeritorIgnitedCore, TrDelayX<WavLen<EFFECT_IGNITION>>,
+                VeritorCrystalPulseAnim>,
             EFFECT_IGNITION>,
-        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_FORCE>,
-        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_USER3>,
-        TransitionEffectL<TrConcat<TrInstant, White, TrDelay<400>, TrInstant>, EFFECT_USER4>>,
+        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_FORCE>,
+        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_USER3>,
+        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_USER4>>,
     VeritorCrystalMask>;
+
 using VeritorIgnitionPulse = TransitionEffectL<
     TrConcat<
         TrInstant,
-        AlphaL<Black, Int<0>>, TrDelay<2700>,
+        AlphaL<Black, Int<0>>, TrDelayX<WavLen<EFFECT_IGNITION>>,
         VeritorTruthPulseWave>,
     EFFECT_IGNITION>;
-// Complete Crystal Chamber behavior (active ignition charge + 250ms fade to idle rest)
+
+// Complete Crystal Chamber behavior (preon ignition + active ignition + 250ms fade to idle rest)
 using VeritorCrystalChamber = Layers<
     VeritorCrystalIgnited,
-    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>>;
+    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>,
+    TransitionEffectL<
+        TrConcat<TrInstant, AlphaL<VeritorIgnitedCore, VeritorCrystalMask>, TrDelayX<WavLen<EFFECT_PREON>>, TrInstant>,
+        EFFECT_PREON>>;
 // Complete Pommel behavior (active darker-orange when lit + 250ms wipe to dim idle)
 using VeritorPommel = Layers<
     VeritorPommelActive,
     InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>;
 
-// Display-mode Pommel (stays at dim idle glow even when crystal chamber is active)
-using VeritorPommelDisplay = InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>;
 // Blaster deflection: dims surrounding blade to ~35% & warms impact spot
 using VeritorBlast = TransitionEffectL<
     TrConcat<
@@ -203,6 +211,24 @@ using VeritorMelt = LockupTrL<
     TrWipeIn<600>,
     TrFade<300>,
     SaberBase::LOCKUP_MELT>;
+
+// Display only preset
+// Display-mode Blade 1: Looks identical to retracted off-state (main blade dark,
+// crystal chamber and 7/8" Neopixel plug pulsing slowly) and silently turns off
+// after 1 hour (3,600,000 ms).
+using VeritorDisplayBlade = Layers<
+    VeritorChamberRest,
+    TransitionEffectL<
+        TrConcat<
+            TrDelayX<Int<3600000>>,
+            TrDoEffect<TrInstant, EFFECT_FAST_OFF>>,
+        EFFECT_IGNITION>,
+    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRest>>;
+// Display-mode Pommel (opaque black base + dim idle glow when active, 250ms wipe off)
+using VeritorPommelDisplay = Layers<
+    VeritorOffColor,
+    InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>;
+
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -227,6 +253,13 @@ Preset presets[] = {
      StylePtr<
          VeritorPommel>(),
      "Veritor"},
+    // TODO: Get a new sound font for display mode
+    {"VeritorDisplay;Ventress;common", "",
+     // Blade 1: Dark main blade + pulsing crystal chamber / 7/8" plug with 1-hour auto-off
+     StylePtr<VeritorDisplayBlade>(),
+     // Blade 2: Steady dim DarkOrange pommel glow
+     StylePtr<VeritorPommelDisplay>(),
+     "Veritor Display"},
 
     // ... existing presets remain below
 
