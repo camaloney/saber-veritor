@@ -118,18 +118,16 @@ using VeritorCrystalIgnited = AlphaL<
         TransitionEffectL<
             TrConcat<
                 TrInstant,
-                VeritorIgnitedCore, TrDelayX<WavLen<EFFECT_IGNITION>>,
+                VeritorIgnitedCore, TrDelay<750>,
                 VeritorCrystalPulseAnim>,
             EFFECT_IGNITION>,
-        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_FORCE>,
-        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_USER3>,
-        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_USER4>>,
+        TransitionEffectL<VeritorCrystalPulseAnim, EFFECT_FORCE>>,
     VeritorCrystalMask>;
 
 using VeritorIgnitionPulse = TransitionEffectL<
     TrConcat<
         TrInstant,
-        AlphaL<Black, Int<0>>, TrDelayX<WavLen<EFFECT_IGNITION>>,
+        AlphaL<Black, Int<0>>, TrDelay<750>,
         VeritorTruthPulseWave>,
     EFFECT_IGNITION>;
 
@@ -233,7 +231,7 @@ using VeritorPommelDisplay = Layers<
 #ifdef CONFIG_PRESETS
 
 Preset presets[] = {
-    {"Veritor;Ventress;common", "tracks/mars.wav",
+    {"Veritor;common", "tracks/mars.wav",
      // Blade 1: Main Blade + Parallel Crystal Chamber
      StylePtr<Layers<
          VeritorIgnitedCore,
@@ -245,8 +243,8 @@ Preset presets[] = {
          VeritorMelt,
          VeritorIgnitionPulse,
          TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
-         TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER3>,
-         TransitionEffectL<VeritorTruthPulseWave, EFFECT_USER4>,
+         TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER3>,
+         TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER4>,
          VeritorBladeInOut,
          VeritorCrystalChamber>>(),
      // Blade 2: Pommel Base (9 pixels - Darker Orange)
@@ -254,7 +252,7 @@ Preset presets[] = {
          VeritorPommel>(),
      "Veritor"},
     // TODO: Get a new sound font for display mode
-    {"VeritorDisplay;Ventress;common", "",
+    {"VeritorDisplay;Veritor;common", "",
      // Blade 1: Dark main blade + pulsing crystal chamber / 7/8" plug with 1-hour auto-off
      StylePtr<VeritorDisplayBlade>(),
      // Blade 2: Steady dim DarkOrange pommel glow
