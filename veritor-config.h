@@ -35,6 +35,7 @@ const unsigned int maxLedsPerStrip = 128;
 #define FETT263_THRUST_OFF
 #define FETT263_MOTION_WAKE_POWER_BUTTON
 #define FETT263_QUOTE_PLAYER_START_ON
+#define FETT263_SAY_BATTERY_PERCENT
 
 // #define FETT263_MULTI_PHASE to enable Truth Pulse as User Effects
 #define FETT263_SPECIAL_ABILITIES
@@ -227,6 +228,16 @@ using VeritorPommelDisplay = Layers<
     VeritorOffColor,
     InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdle>>;
 
+// Battery Level Meter: fills blade from Red (low) to Green (full) for 2.5s + 500ms fade
+using VeritorBatteryLevel = TransitionEffectL<
+    TrConcat<
+        TrInstant,
+        AlphaL<
+            Mix<BatteryLevel, Red, Green>,
+            SmoothStep<BatteryLevel, Int<-10>>>,
+        TrDelay<2500>,
+        TrFade<500>>,
+    EFFECT_BATTERY_LEVEL>;
 #endif
 #ifdef CONFIG_PRESETS
 
@@ -246,7 +257,8 @@ Preset presets[] = {
          TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER3>,
          TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER4>,
          VeritorBladeInOut,
-         VeritorCrystalChamber>>(),
+         VeritorCrystalChamber,
+         VeritorBatteryLevel>>(),
      // Blade 2: Pommel Base (9 pixels - Darker Orange)
      StylePtr<
          VeritorPommel>(),
