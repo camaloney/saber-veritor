@@ -61,15 +61,17 @@ const unsigned int maxLedsPerStrip = 128;
 #ifdef CONFIG_STYLES
 
 // 1. Base Palette
-using VeritorMainColor = OrangeRed;
-using VeritorAccentColor = DarkOrange;
-using VeritorBlastColor = Amber;            // Rgb<255, 191, 0>
+using VeritorMainColor = OrangeRed;         // Rgb<255, 14, 0>
+using VeritorAccentColor = DarkOrange;      // Rgb<255, 68, 0>
+using VeritorBlastColor = Amber;            // Rgb<255, 135, 0>
 using VeritorClashColor = Rgb<255, 215, 0>; // Gold
-using VeritorSwingColor = Amber;
-using VeritorMeltColor = Rgb<255, 235, 0>; // Amber-Gold
-using VeritorDragColor = Yellow;
-using VeritorOffColor = Rgb<0, 0, 0>; // Black (can't use the Black type because it is used in the Mix<> template)
+using VeritorSwingColor = Amber;            // Rgb<255, 191, 0>
+using VeritorMeltColor = Rgb<255, 235, 0>;  // Amber-Gold
+using VeritorDragColor = Yellow;            // Rgb<255, 255, 0>
+using VeritorOffColor = Rgb<0, 0, 0>;       // Black (can't use the Black type because it is used in the Mix<> template)
 
+using VeritorPulseColor = Rgb<255, 45, 0>; // Rgb<255, 45, 0> (slightly brighter than main color for pulsing effect)
+// using VeritorPulseColor = OrangeRed;
 // 2. Scaled Off-State Shades
 using VeritorChamberPeak = Mix<Int<18000>, Black, VeritorMainColor>;
 using VeritorChamberLow = Mix<Int<4000>, Black, VeritorAccentColor>;
@@ -85,7 +87,11 @@ using VeritorChamberRest = Layers<
 using VeritorPommelIdle = VeritorPommelRest;
 
 // 5. Ignited Core Appearances
-using VeritorIgnitedCore = AudioFlicker<VeritorMainColor, VeritorAccentColor>;
+// using VeritorIgnitedCore = AudioFlicker<VeritorMainColor, VeritorAccentColor>;
+using VeritorIgnitedCore = Pulsing<
+    VeritorMainColor,
+    VeritorPulseColor,
+    2200>;
 using VeritorPommelActive = AudioFlicker<VeritorAccentColor, Mix<Int<20000>, Black, VeritorAccentColor>>;
 
 // 6. Truth Pulse Wave (~3/4" white band: 400ms base hold -> 750ms up -> 750ms down)
