@@ -35,7 +35,7 @@
 // #define CONFIG_FILE "config/teensy_audio_shield_micom.h"
 // #define CONFIG_FILE "config/proffieboard_v2_ob4.h"
 
-#define CONFIG_FILE "../MySaberConfigs/starkiller.h"
+#define CONFIG_FILE "H:/Documents/Sabers/MySaberConfigs/starkiller.h"
 #ifndef CONFIG_FILE
 #error Please set CONFIG_FILE as shown above.
 #endif
