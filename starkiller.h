@@ -1,5 +1,6 @@
 #ifdef CONFIG_TOP
-#include "proffieboard_v3_config.h"
+// Star killer uses Proffie v3.9 board with no Bluetooth module.
+#include "../proffieboard_v3_config.h"
 // Star Killer has 2 blades, the pommel at the bottom (the pommel consists of 9 pixels 3 and 6 but for simplicity we are combining them) and and the main blade (the crystal is actually part of the main blade, but for simplicity we are combining them). The crystal chamber is 2 pixels (9 and 10) but for simplicity we are combining them as well. The pommel and crystal chamber are on the same pin, but they are separate blades.
 #define NUM_BLADES 2
 #define NUM_BUTTONS 2
@@ -43,11 +44,11 @@ const unsigned int maxLedsPerStrip = 128;
 // #define ENABLE_SSD1306
 
 // Max 20 characters
-#define BLE_PASSWORD "your password"
+// #define BLE_PASSWORD "your password"
 // Max 32 characters.
-#define BLE_NAME "Your Saber Name"
+// #define BLE_NAME "Your Saber Name"
 // Max 9 characters
-#define BLE_SHORTNAME "Saber"
+// #define BLE_SHORTNAME "Saber"
 
 // Veritor timers to turn off everything possible five minutes after ignition turned off.
 #define IDLE_OFF_TIME (5 * 60 * 1000)
@@ -55,7 +56,7 @@ const unsigned int maxLedsPerStrip = 128;
 #endif
 
 #ifdef CONFIG_PROP
-#include "../props/saber_fett263_buttons.h"
+#include "../../props/saber_fett263_buttons.h"
 
 #endif
 #ifdef CONFIG_STYLES

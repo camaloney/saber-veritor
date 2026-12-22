@@ -1,0 +1,11 @@
+default_profile: starkiller
+
+profiles:
+  starkiller:
+    # Board: Proffieboard v3.9 (STM32L452RE)
+    # SD Card: sdmmc1 (SDIO High Speed)
+    # USB: cdc_msc_webusb | Opt: os | Speed: 80MHz
+    fqbn: proffieboard:stm32l4:ProffieboardV3-L452RE:dosfs=sdmmc1,usb=cdc_msc_webusb,opt=os,speed=80
+    platforms:
+      - platform: proffieboard:stm32l4 (4.6)
+        platform_index_url: https://profezzorn.github.io/arduino-proffieboard/package_proffieboard_index.json
