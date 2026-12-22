@@ -1,22 +1,39 @@
+#ifndef VERITOR_H
+#define VERITOR_H
+
 #ifdef CONFIG_STYLES
-#ifndef VERITOR_STYLES_H
-#define VERITOR_STYLES_H
 
-// 1. Base Palette
-using VeritorMainColor = OrangeRed;         // Rgb<255, 14, 0>
-using VeritorAccentColor = DarkOrange;      // Rgb<255, 68, 0>
-using VeritorPulseColor = Rgb<255, 45, 0>;  // Slightly brighter pulse
-using VeritorBlastColor = Amber;            // Rgb<255, 135, 0>
-using VeritorClashColor = Rgb<255, 215, 0>; // Gold
-using VeritorSwingColor = Amber;            // Rgb<255, 191, 0>
-using VeritorMeltColor = Rgb<255, 235, 0>;  // Amber-Gold
-using VeritorDragColor = Yellow;            // Rgb<255, 255, 0>
-using VeritorOffColor = Rgb<0, 0, 0>;       // Black (for Mix<> compatibility)
+// ============================================================================
+// 1. Default Palette & Runtime Color Args (Edit Mode / Bluetooth)
+//    - BASE_COLOR_ARG -> main_color   (default: OrangeRed)
+//    - ALT_COLOR_ARG  -> accent_color (default: DarkOrange)
+// ============================================================================
+using VeritorDefaultMain = OrangeRed;       // Rgb<255, 14, 0>  - primary blade core
+using VeritorDefaultAccent = DarkOrange;    // Rgb<255, 68, 0>  - pommel & dimmed rest glow
+using VeritorBlastColor = Amber;            // Rgb<255, 135, 0> - blaster deflection spot
+using VeritorClashColor = Rgb<255, 215, 0>; // Gold             - clash & lockup bind point
+using VeritorSwingColor = Amber;            // Rgb<255, 191, 0> - swing shimmer
+using VeritorMeltColor = Rgb<255, 235, 0>;  // Amber-Gold       - tip melt shift
+using VeritorDragColor = Yellow;            // Rgb<255, 255, 0> - tip drag sparks
+using VeritorOffColor = Rgb<0, 0, 0>;       // Black (required for Mix<> compatibility)
+using VeritorPulseColor = Rgb<255, 45, 0>;
 
-// 2. Ignited Core
-using VeritorIgnitedCore = Pulsing<VeritorMainColor, VeritorPulseColor, 2200>;
+template <class DEFAULT_MAIN = VeritorDefaultMain>
+using VeritorMainColorT = RgbArg<BASE_COLOR_ARG, DEFAULT_MAIN>;
 
-// 3. Truth Pulse Wave (~3/4" white band: 400ms base hold -> 750ms up -> 750ms down)
+template <class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorAccentColorT = RgbArg<ALT_COLOR_ARG, DEFAULT_ACCENT>;
+
+// ============================================================================
+// 2. Ignited Core & Truth Pulse
+// ============================================================================
+template <class DEFAULT_MAIN = VeritorDefaultMain>
+using VeritorIgnitedCoreT = Pulsing<
+    VeritorMainColorT<DEFAULT_MAIN>,
+    VeritorPulseColor,
+    2200>;
+
+// Truth Pulse wave (~3/4" white band: 400ms base hold -> 750ms up -> 750ms down)
 using VeritorTruthPulseWave = TrConcat<
     TrInstant,
     AlphaL<White, Bump<Int<0>, Int<700>>>, TrDelay<400>,
@@ -24,18 +41,16 @@ using VeritorTruthPulseWave = TrConcat<
     TrWaveX<White, Int<750>, Int<700>, Int<750>, Int<32768>>,
     TrFade<150>>;
 
-// 4. Main Blade Ignition / Retraction
 using VeritorBladeInOut = InOutTrL<TrWipe<200>, TrWipeIn<250>, Black>;
 
-// 5. Ignition-synced Truth Pulse
+// Fires Truth Pulse 750ms after ignition (synced with pston.wav)
 using VeritorIgnitionPulse = TransitionEffectL<
-    TrConcat<
-        TrInstant,
-        AlphaL<Black, Int<0>>, TrDelay<750>,
-        VeritorTruthPulseWave>,
+    TrConcat<TrInstant, AlphaL<Black, Int<0>>, TrDelay<750>, VeritorTruthPulseWave>,
     EFFECT_IGNITION>;
 
-// 6. Combat & Effect Layers
+// ============================================================================
+// 3. Combat & Utility Layers
+// ============================================================================
 using VeritorBlast = TransitionEffectL<
     TrConcat<
         TrInstant,
@@ -79,11 +94,11 @@ using VeritorDrag = LockupTrL<
     AlphaL<BrownNoiseFlickerL<VeritorDragColor, Int<300>>, SmoothStep<Int<30000>, Int<5000>>>,
     TrWipeIn<400>, TrFade<300>, SaberBase::LOCKUP_DRAG>;
 
-using VeritorMelt = LockupTrL<
-    AlphaL<Mix<TwistAngle<>, VeritorMainColor, VeritorMeltColor>, SmoothStep<Int<28000>, Int<5000>>>,
+template <class DEFAULT_MAIN = VeritorDefaultMain>
+using VeritorMeltT = LockupTrL<
+    AlphaL<Mix<TwistAngle<>, VeritorMainColorT<DEFAULT_MAIN>, VeritorMeltColor>, SmoothStep<Int<28000>, Int<5000>>>,
     TrWipeIn<600>, TrFade<300>, SaberBase::LOCKUP_MELT>;
 
-// 7. Utility Layer
 using VeritorBatteryLevel = TransitionEffectL<
     TrConcat<
         TrInstant,
@@ -91,20 +106,141 @@ using VeritorBatteryLevel = TransitionEffectL<
         TrDelay<2500>, TrFade<500>>,
     EFFECT_BATTERY_LEVEL>;
 
-// 8. Complete Hilt-Agnostic Main Blade Stack
-using VeritorMainBlade = Layers<
-    VeritorIgnitedCore,
+// ============================================================================
+// 4. Main Blade (Standalone SubBlade — No Mask Needed)
+// ============================================================================
+template <class DEFAULT_MAIN = VeritorDefaultMain>
+using VeritorMainBladeT = Layers<
+    VeritorIgnitedCoreT<DEFAULT_MAIN>,
     VeritorSwing,
     VeritorBlast,
     VeritorClash,
     VeritorLockup,
     VeritorDrag,
-    VeritorMelt,
+    VeritorMeltT<DEFAULT_MAIN>,
     VeritorIgnitionPulse,
     TransitionEffectL<VeritorTruthPulseWave, EFFECT_FORCE>,
     TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER3>,
     TransitionEffectL<TrDoEffect<TrInstant, EFFECT_FORCE>, EFFECT_USER4>,
-    VeritorBladeInOut>;
+    VeritorBladeInOut,
+    VeritorBatteryLevel>;
 
-#endif // VERITOR_STYLES_H
+using VeritorMainBlade = VeritorMainBladeT<>;
+
+// Display mode main blade: dark with 1-hour auto-off
+using VeritorMainDisplay = Layers<
+    VeritorOffColor,
+    TransitionEffectL<
+        TrConcat<TrDelayX<Int<3600000>>, TrDoEffect<TrInstant, EFFECT_FAST_OFF>>,
+        EFFECT_IGNITION>,
+    InOutTrL<TrInstant, TrFade<250>, VeritorOffColor>>;
+
+// ============================================================================
+// 5. Crystal Chamber (Standalone SubBlade — No Mask Needed)
+// ============================================================================
+#ifdef HILT_HAS_CRYSTAL_CHAMBER
+
+template <class DEFAULT_MAIN = VeritorDefaultMain, class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorChamberRestT = Pulsing<
+    Mix<Int<4000>, Black, VeritorAccentColorT<DEFAULT_ACCENT>>,
+    Mix<Int<18000>, Black, VeritorMainColorT<DEFAULT_MAIN>>,
+    3000>;
+
+template <class DEFAULT_MAIN = VeritorDefaultMain>
+using VeritorCrystalPulseAnimT = TrConcat<
+    TrInstant, White, TrDelay<400>,
+    VeritorIgnitedCoreT<DEFAULT_MAIN>, TrDelay<1500>,
+    TrInstant>;
+
+template <class DEFAULT_MAIN = VeritorDefaultMain, class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorCrystalChamberT = Layers<
+    White,
+    TransitionEffectL<
+        TrConcat<TrInstant, VeritorIgnitedCoreT<DEFAULT_MAIN>, TrDelay<750>, VeritorCrystalPulseAnimT<DEFAULT_MAIN>>,
+        EFFECT_IGNITION>,
+    TransitionEffectL<VeritorCrystalPulseAnimT<DEFAULT_MAIN>, EFFECT_FORCE>,
+    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRestT<DEFAULT_MAIN, DEFAULT_ACCENT>>,
+    TransitionEffectL<
+        TrConcat<TrInstant, VeritorIgnitedCoreT<DEFAULT_MAIN>, TrDelayX<WavLen<EFFECT_PREON>>, TrInstant>,
+        EFFECT_PREON>>;
+
+template <class DEFAULT_MAIN = VeritorDefaultMain, class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorCrystalDisplayT = Layers<
+    VeritorChamberRestT<DEFAULT_MAIN, DEFAULT_ACCENT>,
+    InOutTrL<TrInstant, TrFade<250>, VeritorChamberRestT<DEFAULT_MAIN, DEFAULT_ACCENT>>>;
+
+using VeritorCrystalChamber = VeritorCrystalChamberT<>;
+using VeritorCrystalDisplay = VeritorCrystalDisplayT<>;
+
+#endif // HILT_HAS_CRYSTAL_CHAMBER
+
+// ============================================================================
+// 6. Pommel (Standalone SubBlade)
+// ============================================================================
+#ifdef HILT_HAS_POMMEL
+
+template <class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorPommelIdleT = Mix<Int<8000>, Black, VeritorAccentColorT<DEFAULT_ACCENT>>;
+
+template <class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorPommelActiveT = AudioFlicker<
+    VeritorAccentColorT<DEFAULT_ACCENT>,
+    Mix<Int<20000>, Black, VeritorAccentColorT<DEFAULT_ACCENT>>>;
+
+template <class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorPommelT = Layers<
+    VeritorPommelActiveT<DEFAULT_ACCENT>,
+    InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdleT<DEFAULT_ACCENT>>>;
+
+template <class DEFAULT_ACCENT = VeritorDefaultAccent>
+using VeritorPommelDisplayT = Layers<
+    VeritorOffColor,
+    InOutTrL<TrInstant, TrWipeIn<250>, VeritorPommelIdleT<DEFAULT_ACCENT>>>;
+
+using VeritorPommel = VeritorPommelT<>;
+using VeritorPommelDisplay = VeritorPommelDisplayT<>;
+
+#endif // HILT_HAS_POMMEL
+
+// ============================================================================
+// 7. Variable-Blade Preset Macros
+//    Expands blades in order: Main -> Crystal (if defined) -> Pommel (if defined)
+// ============================================================================
+#ifdef HILT_HAS_CRYSTAL_CHAMBER
+#define VERITOR_CRYSTAL_SLOT(main_c, accent_c) StylePtr<VeritorCrystalChamberT<main_c, accent_c>>(),
+#define VERITOR_CRYSTAL_DISPLAY_SLOT(main_c, accent_c) StylePtr<VeritorCrystalDisplayT<main_c, accent_c>>(),
+#else
+#define VERITOR_CRYSTAL_SLOT(main_c, accent_c)
+#define VERITOR_CRYSTAL_DISPLAY_SLOT(main_c, accent_c)
+#endif
+
+#ifdef HILT_HAS_POMMEL
+#define VERITOR_POMMEL_SLOT(accent_c) StylePtr<VeritorPommelT<accent_c>>(),
+#define VERITOR_POMMEL_DISPLAY_SLOT(accent_c) StylePtr<VeritorPommelDisplayT<accent_c>>(),
+#else
+#define VERITOR_POMMEL_SLOT(accent_c)
+#define VERITOR_POMMEL_DISPLAY_SLOT(accent_c)
+#endif
+
+#define VERITOR_PRESET_COLOR(font, track, name, main_color, accent_color) \
+  {font, track,                                                           \
+   StylePtr<VeritorMainBladeT<main_color>>(),                             \
+   VERITOR_CRYSTAL_SLOT(main_color, accent_color)                         \
+       VERITOR_POMMEL_SLOT(accent_color)                                  \
+           name}
+
+#define VERITOR_DISPLAY_PRESET_COLOR(font, track, name, main_color, accent_color) \
+  {font, track,                                                                   \
+   StylePtr<VeritorMainDisplay>(),                                                \
+   VERITOR_CRYSTAL_DISPLAY_SLOT(main_color, accent_color)                         \
+       VERITOR_POMMEL_DISPLAY_SLOT(accent_color)                                  \
+           name}
+
+#define VERITOR_PRESET(font, track, name) \
+  VERITOR_PRESET_COLOR(font, track, name, VeritorDefaultMain, VeritorDefaultAccent)
+
+#define VERITOR_DISPLAY_PRESET(font, track, name) \
+  VERITOR_DISPLAY_PRESET_COLOR(font, track, name, VeritorDefaultMain, VeritorDefaultAccent)
+
 #endif // CONFIG_STYLES
+#endif // VERITOR_H
