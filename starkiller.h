@@ -11,6 +11,7 @@
 #define NUM_BLADES 3
 #define NUM_BUTTONS 2
 #define VOLUME 1500
+#define ORIENTATION ORIENTATION_USB_TOWARDS_BLADE
 const unsigned int maxLedsPerStrip = 144;
 #define CLASH_THRESHOLD_G 3.5
 #define ENABLE_AUDIO
@@ -34,7 +35,13 @@ const unsigned int maxLedsPerStrip = 144;
 #define FETT263_SWING_ON_SPEED 400
 #define FETT263_FORCE_PUSH_ALWAYS_ON
 #define FETT263_FORCE_PUSH_LENGTH 5
+#define FETT263_TWIST_ON_NO_BM
+#define FETT263_BATTLE_MODE_START_ON
 #define SAVE_STATE
+#define SAVE_PRESET
+
+#define MOTION_TIMEOUT (1 * 60 * 1000)
+#define IDLE_OFF_TIME (5 * 60 * 1000)
 #endif // CONFIG_TOP
 
 #ifdef CONFIG_PROP
