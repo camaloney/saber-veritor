@@ -62,6 +62,7 @@ using JediGreenAccent = Rgb<0, 100, 15>;
 using JediGreenPulse = Rgb<120, 255, 0>;
 #include "styles/veritor.h"
 #include "styles/vader.h"
+#include "styles/ventress.h"
 #endif // CONFIG_STYLES
 
 #ifdef CONFIG_PRESETS
@@ -94,10 +95,11 @@ Preset presets[] = {
     // ============================================================================
     VERITOR_PRESET("Veritor;common", "tracks/mars.wav", "Veritor"),
     VERITOR_DISPLAY_PRESET("VeritorDisplay;Veritor;common", "", "Veritor Display"),
-    VERITOR_PRESET_COLOR_PULSE("Vader;common", "tracks/DV6.wav", "Sith", SithMain, SithAccent, SithPulse),
-    VERITOR_PRESET_COLOR_PULSE("OB3;common", "tracks/OB4.wav", "Jedi Blue", JediBlueMain, JediBlueAccent, JediBluePulse),
-    VERITOR_PRESET_COLOR_PULSE("luke;common", "tracks/Luke6.wav", "Jedi Green", JediGreenMain, JediGreenAccent, JediGreenPulse),
+    // VERITOR_PRESET_COLOR_PULSE("Vader;common", "tracks/DV6.wav", "Sith", SithMain, SithAccent, SithPulse),
+    // VERITOR_PRESET_COLOR_PULSE("OB3;common", "tracks/OB4.wav", "Jedi Blue", JediBlueMain, JediBlueAccent, JediBluePulse),
+    // VERITOR_PRESET_COLOR_PULSE("luke;common", "tracks/Luke6.wav", "Jedi Green", JediGreenMain, JediGreenAccent, JediGreenPulse),
     VADER_PRESET("Vader;common", "tracks/DV6.wav", "Vader"),
+    VENTRESS_PRESET("Ventress;common", "tracks/ventress.wav", "Ventress"),
     // ------------------------------------------------------------------------
     // TODO: Paste your existing stock presets (GD -> Vortex) here.
     // Because NUM_BLADES is now 3, add StylePtr<Black>(), as the 2nd style
