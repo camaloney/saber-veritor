@@ -35,7 +35,6 @@ const unsigned int maxLedsPerStrip = 144;
 #define FETT263_SWING_ON_SPEED 400
 #define FETT263_FORCE_PUSH_ALWAYS_ON
 #define FETT263_FORCE_PUSH_LENGTH 5
-#define FETT263_TWIST_ON_NO_BM
 #define FETT263_BATTLE_MODE_START_ON
 #define SAVE_STATE
 #define SAVE_PRESET
@@ -54,10 +53,13 @@ const unsigned int maxLedsPerStrip = 144;
 #define HILT_HAS_POMMEL
 using SithMain = Red;
 using SithAccent = Rgb<120, 0, 0>;
+using SithPulse = Rgb<255, 60, 0>;
 using JediBlueMain = Rgb<0, 80, 255>;
 using JediBlueAccent = Rgb<0, 15, 150>;
+using JediBluePulse = Rgb<0, 180, 255>;
 using JediGreenMain = Green;
 using JediGreenAccent = Rgb<0, 100, 15>;
+using JediGreenPulse = Rgb<120, 255, 0>;
 #include "styles/veritor.h"
 #endif // CONFIG_STYLES
 
@@ -91,9 +93,9 @@ Preset presets[] = {
     // ============================================================================
     VERITOR_PRESET("Veritor;common", "tracks/mars.wav", "Veritor"),
     VERITOR_DISPLAY_PRESET("VeritorDisplay;Veritor;common", "", "Veritor Display"),
-    VERITOR_PRESET_COLOR("Vader;common", "tracks/DV6.wav", "Sith", SithMain, SithAccent),
-    VERITOR_PRESET_COLOR("OB3;common", "tracks/OB4.wav", "Jedi Blue", JediBlueMain, JediBlueAccent),
-    VERITOR_PRESET_COLOR("luke;common", "tracks/Luke6.wav", "Jedi Green", JediGreenMain, JediGreenAccent),
+    VERITOR_PRESET_COLOR_PULSE("Vader;common", "tracks/DV6.wav", "Sith", SithMain, SithAccent, SithPulse),
+    VERITOR_PRESET_COLOR_PULSE("OB3;common", "tracks/OB4.wav", "Jedi Blue", JediBlueMain, JediBlueAccent, JediBluePulse),
+    VERITOR_PRESET_COLOR_PULSE("luke;common", "tracks/Luke6.wav", "Jedi Green", JediGreenMain, JediGreenAccent, JediGreenPulse),
     // ------------------------------------------------------------------------
     // TODO: Paste your existing stock presets (GD -> Vortex) here.
     // Because NUM_BLADES is now 3, add StylePtr<Black>(), as the 2nd style
