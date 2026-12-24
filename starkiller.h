@@ -38,6 +38,7 @@ const unsigned int maxLedsPerStrip = 144;
 #define FETT263_BATTLE_MODE_START_ON
 #define SAVE_STATE
 #define SAVE_PRESET
+#define MOUNT_SD_SETTING
 
 #define MOTION_TIMEOUT (1 * 60 * 1000)
 #define IDLE_OFF_TIME (5 * 60 * 1000)
