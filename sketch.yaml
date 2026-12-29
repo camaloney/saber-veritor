@@ -1,4 +1,4 @@
-default_profile: starkiller
+default_profile: torn
 
 profiles:
   starkiller:
@@ -6,6 +6,15 @@ profiles:
     # SD Card: sdmmc1 (SDIO High Speed)
     # USB: cdc_msc_webusb | Opt: os | Speed: 80MHz
     fqbn: proffieboard:stm32l4:ProffieboardV3-L452RE:dosfs=sdmmc1,usb=cdc_msc_webusb,opt=os,speed=80
+    platforms:
+      - platform: proffieboard:stm32l4 (4.6)
+        platform_index_url: https://profezzorn.github.io/arduino-proffieboard/package_proffieboard_index.json
+
+  torn:
+    # Board: Proffieboard v2.2 (STM32L433CC)
+    # SD Card: sdspi (SPI)
+    # USB: cdc_msc_webusb | Opt: os | Speed: 80MHz
+    fqbn: proffieboard:stm32l4:ProffieboardV2-L433CC:dosfs=sdspi,usb=cdc_msc_webusb,opt=os,speed=80
     platforms:
       - platform: proffieboard:stm32l4 (4.6)
         platform_index_url: https://profezzorn.github.io/arduino-proffieboard/package_proffieboard_index.json
