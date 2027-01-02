@@ -53,7 +53,41 @@ using PlaceholderBlade = Layers<
     AudioFlicker<RotateColorsX<Variation, DeepSkyBlue>, RotateColorsX<Variation, Blue>>,
     InOutTrL<TrWipe<250>, TrWipeIn<300>, Black>>;
 
+// Magma blade style (Blade 1), used by the Magma preset below
+using Magma_Blade1 = Layers<
+    // Base: fire effect in orange-red, tomato, yellow and red; colors follow color variation
+    StyleFire<Stripes<2500, -5000, BrownNoiseFlicker<RotateColorsX<Variation, OrangeRed>, Black, 20>, RotateColorsX<Variation, Tomato>, BrownNoiseFlicker<Black, RotateColorsX<Variation, Yellow>, 70>, RotateColorsX<Variation, Red>>, RotateColorsX<Variation, Red>, 0, 5, FireConfig<2, 3000, 0>, FireConfig<2, 3000, 0>, FireConfig<2, 3000, 0>, FireConfig<2, 3000, 0>>,
+    // Blade lockup: white flicker bump that follows blade angle and swing speed
+    LockupTrL<Layers<
+                  AlphaL<AudioFlickerL<White>, Bump<Scale<BladeAngle<>, Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>, Int<6000>>, Scale<SwingSpeed<100>, Int<14000>, Int<18000>>>>,
+                  AlphaL<White, Bump<Scale<BladeAngle<>, Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>, Int<6000>>, Int<10000>>>>,
+              TrConcat<TrInstant, White, TrFade<400>>, TrConcat<TrInstant, White, TrFade<400>>, SaberBase::LOCKUP_NORMAL>,
+    // Lightning block: white and blue strobe
+    ResponsiveLightningBlockL<Strobe<White, AudioFlicker<White, Blue>, 50, 1>, TrConcat<TrInstant, AlphaL<White, Bump<Int<12000>, Int<18000>>>, TrFade<200>>, TrConcat<TrInstant, HumpFlickerL<AlphaL<White, Int<16000>>, 30>, TrSmoothFade<600>>>,
+    // Stab: red
+    ResponsiveStabL<Red>,
+    // Blaster deflect: white wave, size follows swing speed
+    ResponsiveBlastL<White, Int<400>, Scale<SwingSpeed<200>, Int<100>, Int<400>>>,
+    // Clash: white flash, position follows blade angle
+    ResponsiveClashL<White, TrInstant, TrFade<400>, Scale<BladeAngle<0, 16000>, Int<4000>, Int<26000>>, Int<6000>, Int<20000>>,
+    // Post-retraction: red flicker fading out over 1.2 s
+    TransitionEffectL<TrConcat<TrInstant, AudioFlickerL<RotateColorsX<Variation, Red>>, TrFade<1200>>, EFFECT_RETRACTION>,
+    // Drag: white flicker at the tip
+    LockupTrL<AlphaL<BrownNoiseFlickerL<White, Int<300>>, SmoothStep<Int<30000>, Int<5000>>>, TrWipeIn<400>, TrFade<300>, SaberBase::LOCKUP_DRAG>,
+    // Melt: red/orange at the tip, shifts with wrist twist
+    LockupTrL<AlphaL<Mix<TwistAngle<>, Red, Orange>, SmoothStep<Int<28000>, Int<5000>>>, TrWipeIn<600>, TrFade<300>, SaberBase::LOCKUP_MELT>,
+    // Ignition and retraction: 2 s wipe with a white spark tip
+    InOutTrL<TrWipeSparkTip<White, 2000>, TrWipeInSparkTip<White, 2000>>,
+    // Preon: 8 s build-up of red, yellow and orange glows growing from the hilt
+    TransitionEffectL<TrConcat<TrWipe<300>, AlphaL<HumpFlickerL<RotateColorsX<Variation, Red>, 90>, SmoothStep<Int<2000>, Int<-500>>>, TrDelay<1000>, AlphaL<HumpFlickerL<RotateColorsX<Variation, Yellow>, 90>, SmoothStep<Int<2000>, Int<-500>>>, TrWipe<300>, AlphaL<HumpFlickerL<RotateColorsX<Variation, OrangeRed>, 60>, SmoothStep<Int<4000>, Int<-500>>>, TrDelay<1000>, AlphaL<HumpFlickerL<RotateColorsX<Variation, Yellow>, 60>, SmoothStep<Int<4000>, Int<-500>>>, TrWipe<300>, AlphaL<HumpFlickerL<RotateColorsX<Variation, Red>, 30>, SmoothStep<Int<6000>, Int<-500>>>, TrDelay<5100>>, EFFECT_PREON>>;
+
 Preset presets[] = {
+    // +++ ADDED (PADAWAN ADD - position 1, from magma_saber_proffie_bladestyle.txt) +++
+    // Font folder "Magma" (plus shared "common" sounds), background track, style, display name
+    {"Magma;common", "tracks/mars.wav",
+     StylePtr<Magma_Blade1>(),
+     "Magma"},
+    // --- END ADDED ---
     // +++ ADDED (PADAWAN ADD - position 1, from Jurassic blade style Proffieboard.txt) +++
     {"JURASSIC;common", "tracks/Jurassic Park.wav",
      StylePtr<Layers<
